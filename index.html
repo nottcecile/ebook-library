@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ebook Library System</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f4f4f4;color:#111}
+  header{background:#fff;padding:20px 28px;border-bottom:1px solid #e5e5e5}
+  h1{font-size:22px;font-weight:700}
+  main{max-width:700px;margin:32px auto;padding:0 24px}
+  .upload-box{background:#fff;border:2px dashed #ccc;border-radius:12px;padding:28px;text-align:center;margin-bottom:28px}
+  .upload-box p{color:#888;margin-bottom:12px}
+  .upload-box input{display:none}
+  .btn{background:#5C5FE4;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:14px;cursor:pointer}
+  .btn:hover{background:#4a4dc9}
+  #msg{margin-top:10px;font-size:13px;color:#5C5FE4;min-height:18px}
+  .section-title{
+    font-size:16px;font-weight:700;margin-bottom:14px;
+    padding-bottom:10px;
+    border-bottom:3px solid #5C5FE4;
+    display:inline-block;
+  }
+  .book{
+    background:#fff;
+    border:1px solid #e5e5e5;
+    border-left:4px solid #5C5FE4;
+    border-radius:10px;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:10px;
+  }
+  .book-name{flex:1;font-size:15px;font-weight:500}
+  .dl{
+    background:#5C5FE4;
+    color:#fff;
+    text-decoration:none;
+    padding:8px 16px;
+    border-radius:8px;
+    font-size:14px;
+  }
+  .dl:hover{background:#4a4dc9}
+</style>
+</head>
+<body>
+<header><h1>📚 Ebook Library System</h1></header>
+<main>
+
+  <div class="upload-box">
+    <p>Upload a PDF book</p>
+    <button class="btn" onclick="document.getElementById('f').click()">Choose PDF</button>
+    <input type="file" id="f" accept=".pdf" onchange="upload(this.files[0])"/>
+    <div id="msg"></div>
+  </div>
+
+  <div class="section-title">📖 Available Books</div>
+  <div id="list"></div>
+
+</main>
+<script>
+  const SERVER = "https://ebook-server-prc7.onrender.com";
+
+  async function load() {
+    const res = await fetch(SERVER + "/books");
+    const books = await res.json();
+    const list = document.getElementById("list");
+    if (!books.length) { list.innerHTML = '<p style="color:#aaa">No books yet.</p>'; return; }
+    list.innerHTML = books.map(b => `
+      <div class="book">
+        <span>📖</span>
+        <span class="book-name">${b.name.replace(".pdf","")}</span>
+        <a class="dl" href="${SERVER}/uploads/${b.name}" download>Download</a>
+      </div>
+    `).join("");
+  }
+
+  async function upload(file) {
+    if (!file) return;
+    document.getElementById("msg").textContent = "Uploading...";
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch(SERVER + "/upload", { method: "POST", body: form });
+    const data = await res.json();
+    document.getElementById("msg").textContent = data.success ? "✅ Done!" : "❌ Failed";
+    load();
+  }
+
+  load();
+</script>
+</body>
+</html>
